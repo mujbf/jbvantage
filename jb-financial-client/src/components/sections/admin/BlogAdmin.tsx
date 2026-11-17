@@ -8,6 +8,7 @@ interface BlogContent {
   heading: string;
   paragraphs: string[];
   imageUrl?: string;
+  videoUrl?: string;
 }
 
 interface Blog {

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { SERVER_URL } from "../Constants";
+import { getYouTubeEmbedUrl } from "../utils/youtube";
 
 interface BlogContent {
   heading: string;
   paragraphs: string[];
   imageUrl?: string;
+  videoUrl?: string;
 }
 
 interface Blog {
@@ -100,25 +102,46 @@ const BlogInner: React.FC = () => {
 
       {/* Blog Content Section */}
       <section className="bg-white px-4 py-8 md:px-8 lg:p-20 2xl:px-40 2xl:py-20 flex flex-col gap-6 md:gap-8 lg:gap-16 items-center">
-        {blog.content.map((section, index) => (
-          <div key={index} className="mb-8 flex flex-col gap-0 md:gap-4 w-full">
-            <h3 className="zodiak-r text-2xl md:text-5xl text-neutral-mid mb-4">
-              {section.heading}
-            </h3>
-            {section.imageUrl && (
-              <img
-                src={section.imageUrl}
-                alt={section.heading}
-                className="w-full h-auto mb-4 rounded-lg"
-              />
-            )}
-            {section.paragraphs.map((paragraph, paraIndex) => (
-              <p key={paraIndex} className="bodyText text-neutral-mid mb-4">
-                {paragraph}
-              </p>
-            ))}
-          </div>
-        ))}
+        {blog.content.map((section, index) => {
+          // A valid video replaces the section image
+          const embedUrl = getYouTubeEmbedUrl(section.videoUrl);
+          return (
+            <div
+              key={index}
+              className="mb-8 flex flex-col gap-0 md:gap-4 w-full"
+            >
+              <h3 className="zodiak-r text-2xl md:text-5xl text-neutral-mid mb-4">
+                {section.heading}
+              </h3>
+              {embedUrl ? (
+                <div className="w-full aspect-video mb-4 rounded-lg overflow-hidden">
+                  <iframe
+                    src={embedUrl}
+                    title={section.heading}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                </div>
+              ) : (
+                section.imageUrl && (
+                  <img
+                    src={section.imageUrl}
+                    alt={section.heading}
+                    className="w-full h-auto mb-4 rounded-lg"
+                  />
+                )
+              )}
+              {section.paragraphs.map((paragraph, paraIndex) => (
+                <p key={paraIndex} className="bodyText text-neutral-mid mb-4">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          );
+        })}
       </section>
     </>
   );

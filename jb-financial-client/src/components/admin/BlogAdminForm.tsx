@@ -2,11 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Button, Label, TextInput, Select, Textarea } from "flowbite-react";
 import axios from "axios";
 import { SERVER_URL } from "../../Constants.tsx"; // Import axios for the image upload functionality
+import { getYouTubeVideoId } from "../../utils/youtube";
 
 interface BlogContent {
   heading: string;
   paragraphs: string[];
   imageUrl?: string;
+  videoUrl?: string;
 }
 
 interface Blog {
@@ -53,7 +55,7 @@ const BlogAdminForm: React.FC<BlogAdminFormProps> = ({
 
   const handleSectionChange = (
     index: number,
-    field: "heading" | "paragraphs" | "imageUrl",
+    field: "heading" | "paragraphs" | "imageUrl" | "videoUrl",
     value: string | string[],
     paragraphIndex?: number,
   ) => {
@@ -121,7 +123,7 @@ const BlogAdminForm: React.FC<BlogAdminFormProps> = ({
       ...blog,
       content: [
         ...blog.content,
-        { heading: "", paragraphs: [""], imageUrl: "" },
+        { heading: "", paragraphs: [""], imageUrl: "", videoUrl: "" },
       ],
     });
     setSectionFiles([...sectionFiles, null]);
@@ -383,6 +385,36 @@ const BlogAdminForm: React.FC<BlogAdminFormProps> = ({
             >
               Upload Section Image
             </Button>
+
+            {/* Section Video (optional) */}
+            <div className="mb-2 block">
+              <Label
+                htmlFor={`section-${sectionIndex}-video-url`}
+                value={`Section ${sectionIndex + 1} Video URL (YouTube, optional)`}
+                className="switzer-md"
+              />
+            </div>
+            <p className="text-sm switzer-r text-neutral-mid">
+              If added, the video is shown instead of the section image.
+            </p>
+            <TextInput
+              id={`section-${sectionIndex}-video-url`}
+              type="text"
+              placeholder="https://www.youtube.com/watch?v=..."
+              value={section.videoUrl || ""}
+              onChange={(e) =>
+                handleSectionChange(sectionIndex, "videoUrl", e.target.value)
+              }
+              shadow
+              className="switzer-r"
+            />
+            {section.videoUrl?.trim() &&
+              !getYouTubeVideoId(section.videoUrl) && (
+                <p className="text-sm switzer-r text-red-500">
+                  This doesn't look like a YouTube link, so the section image
+                  will be shown instead.
+                </p>
+              )}
             {section.paragraphs.map((paragraph, paragraphIndex) => (
               <div key={paragraphIndex}>
                 <div className="mb-2 block">
