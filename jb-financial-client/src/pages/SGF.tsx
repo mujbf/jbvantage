@@ -6,13 +6,29 @@ import FundDetailsSection from "../components/sections/funds/FundDetailsSection"
 import FundStatsSection from "../components/sections/funds/FundStatsSection";
 import FundChart3 from "../components/sections/funds/charts/FundChart3";
 import FundStewardSection from "../components/sections/funds/FundStewardSection";
+import BannerSection from "../components/sections/BannerSection";
 import FundDocumentsSection from "../components/sections/funds/FundDocumentsSection";
-import FundApplicationSection from "../components/sections/funds/FundApplicationSection";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { SERVER_URL } from "../Constants.tsx";
+import { getFundDocuments } from "../data/applicationDocuments";
 
 const SGF: React.FC = () => {
+  const [fundDocUrls, setFundDocUrls] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const fetchDocumentUrls = async () => {
+      try {
+        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
+        setFundDocUrls(response.data);
+      } catch (error) {
+        console.error("Error fetching document URL:", error);
+      }
+    };
+
+    fetchDocumentUrls();
+  }, []);
+
   // const groups = [
   //   { title: "30%", description: "7 Day Yield" },
   //   { title: "30%", description: "12M Return" },
@@ -22,172 +38,8 @@ const SGF: React.FC = () => {
   //   },
   // ];
 
-  const [shortTermGiltFundUrl, setShortTermGiltFundUrl] = useState("");
-  const [shortTermGiltFundUrl2, setShortTermGiltFundUrl2] = useState("");
-
-  useEffect(() => {
-    const fetchDocumentUrl = async () => {
-      try {
-        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
-        const { shortTermGiltFundUrl } = response.data;
-        const { shortTermGiltFundUrl2 } = response.data;
-        setShortTermGiltFundUrl(shortTermGiltFundUrl);
-        setShortTermGiltFundUrl2(shortTermGiltFundUrl2);
-      } catch (error) {
-        console.error("Error fetching document URL:", error);
-      }
-    };
-
-    fetchDocumentUrl();
-  }, []);
   const paragraphs = [
     "Set up JB Financial's wealth management operation at in 2011 and has worked in private and institutional fund management since 1996. Christine began her career with TD Bank Financial Group of Canada in mutual funds and retail treasury, moving onto private asset management. In Sri Lanka, she worked in corporate finance at CitiNational Investment Bank, Colombo and has independently advised institutions on setting investment policy.​",
-  ];
-  const documents = [
-    {
-      title: "Monthly Factsheet",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Latest monthly factsheet for the fund."],
-      buttonText: "View Document",
-      filePath: shortTermGiltFundUrl,
-      imagePath: "/images/documents/sgf-mf.jpg",
-    },
-    {
-      title: "Explanatory Memorandum",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["A detailed overview of fund specifics."],
-      buttonText: "View Document",
-      filePath: "/docs/sgf/explanatory_memorandum.pdf",
-      imagePath: "/images/documents/sgf-em.jpg",
-    },
-    {
-      title: "Trust Deed",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Trust Deed for the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/sgf/trust_deed.pdf",
-      imagePath: "/images/documents/td.jpg",
-    },
-    {
-      title: "Application Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["So we can get to know you."],
-      buttonText: "View Document",
-      filePath: "/docs/application_form.pdf",
-      imagePath: "/images/documents/pf.jpg",
-    },
-    {
-      title: "KYC Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["KYC Form for JB Vantage Unit Holders"],
-      buttonText: "View Document",
-      filePath: "/docs/kyc_compliance_f.pdf",
-      imagePath: "/images/documents/kyc.jpg",
-    },
-    {
-      title: "Purchase Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Purchase units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/pf.pdf",
-      imagePath: "/docs/new/purchase-form.PNG",
-    },
-    {
-      title: "Redemption Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Redeem units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/rf.pdf",
-      imagePath: "/docs/new/redemption-form.PNG",
-    },
-    {
-      title: "Switch Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Switch investments from one fund to another."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/sf.pdf",
-      imagePath: "/docs/new/switch-form.PNG",
-    },
-    {
-      title: "Nominee Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["JBF Nominee Form"],
-      buttonText: "View Document",
-      filePath: "/docs/editable/nf.pdf",
-      imagePath: "/images/documents/nominee.jpg",
-    },
-    {
-      title: "Account Link Agreement (Individual)",
-      fileType: "PDF",
-      fileSize: "68KB",
-      tags: ["Link your JB Securities account (individuals)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alai.pdf",
-      imagePath: "/images/documents/alai.jpg",
-    },
-    {
-      title: "Account Link Agreement (Corporate)",
-      fileType: "PDF",
-      fileSize: "67KB",
-      tags: ["Link your JB Securities account (corporates)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alac.pdf",
-      imagePath: "/images/documents/alac.jpg",
-    },
-    {
-      title: "Beneficial Ownership Form",
-      fileType: "PDF",
-      fileSize: "123KB",
-      tags: ["Declaration of beneficial ownership."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/bof.pdf",
-      imagePath: "/images/documents/bof.jpg",
-    },
-    {
-      title: "Application Checklist",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Check whether your application is complete."],
-      buttonText: "View Document",
-      filePath: "/docs/sgf/application_checklist.pdf",
-      imagePath: "/images/documents/ac.jpg",
-    },
-    {
-      title: "Historical Unit Prices",
-      fileType: "XLSX",
-      fileSize: "3.9MB",
-      tags: ["Historical unit price sheet of the fund."],
-      buttonText: "Download File",
-      filePath: shortTermGiltFundUrl2,
-      imagePath: "/images/documents/sgf-hup.jpg",
-    },
-    // {
-    //   title: "GIPS Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["GIPS Report for September 2024."],
-    //   buttonText: "View Document",
-    //   filePath: shortTermGiltFundUrl2,
-    //   imagePath: "/images/documents/sgf-gr.jpg",
-    // },
-    // {
-    //   title: "Semi Annual Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["2024 Semi Annual Report as at June 2024."],
-    //   buttonText: "View Document",
-    //   filePath: "/docs/sgf/semi_annual_report.pdf",
-    //   imagePath: "/images/documents/sgf-sar.jpg",
-    // },
   ];
   const fundStats = {
     objective: "Capital preservation with moderate returns",
@@ -258,11 +110,14 @@ const SGF: React.FC = () => {
       <FundDocumentsSection
         sectionTitle="Fund Documents"
         description="Explore our current up to date insights on the fund."
-        documents={documents}
+        documents={getFundDocuments("SGF", fundDocUrls)}
       />
-      <FundApplicationSection
-        fundCode="SGF"
-        fundName="JB Vantage Short Term Gilt Fund"
+      <BannerSection
+        title="Ready to Invest?"
+        description="Download our application forms and submit your completed applications, all in one place."
+        buttonText2="Go to Applications"
+        buttonLink2="/applications?fund=SGF"
+        centerAlign
       />
       <ColumnsSection
         subtitleText="Notes from our Portfolio Manager"

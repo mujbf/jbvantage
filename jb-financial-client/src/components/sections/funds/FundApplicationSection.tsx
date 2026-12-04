@@ -2,13 +2,12 @@ import React, { useState, useRef, useEffect, FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { SERVER_URL } from "../../../Constants.tsx";
-
-type FundCode = "VEF" | "MMF" | "SGF" | "COF";
+import { funds } from "../../../data/applicationDocuments";
 
 interface FundApplicationSectionProps {
-  // When not given (e.g. on the Funds page), the user picks the fund from a dropdown
-  fundCode?: FundCode;
-  fundName?: string;
+  // The fund is chosen on the page and kept in sync with this form's dropdown
+  fundCode: string;
+  onFundChange: (fundCode: string) => void;
   sectionTitle?: string;
   description?: string;
 }
@@ -24,15 +23,8 @@ const MAX_TOTAL_SIZE_MB = 20;
 const MAX_TOTAL_SIZE = MAX_TOTAL_SIZE_MB * 1024 * 1024;
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
-// Links like /funds#upload-applications scroll to this section
+// Links like /applications?fund=VEF#upload-applications scroll to this section
 const SECTION_ID = "upload-applications";
-
-const funds: { code: FundCode; name: string }[] = [
-  { code: "VEF", name: "JB Vantage Value Equity Fund" },
-  { code: "MMF", name: "JB Vantage Money Market Fund" },
-  { code: "SGF", name: "JB Vantage Short Term Gilt Fund" },
-  { code: "COF", name: "JB Vantage Credit Opportunity Fund" },
-];
 
 // One upload slot per document; field names match the backend
 const documentSlots = [
@@ -41,6 +33,10 @@ const documentSlots = [
   { field: "switchForm", label: "Switch Form" },
   { field: "redemptionForm", label: "Redemption Form" },
   { field: "kycForm", label: "KYC Form" },
+  { field: "nomineeForm", label: "Nominee Form" },
+  { field: "beneficialOwnershipForm", label: "Beneficial Ownership Form" },
+  { field: "accountLinkIndividual", label: "Account Link Agreement (Individual)" },
+  { field: "accountLinkCorporate", label: "Account Link Agreement (Corporate)" },
 ];
 
 const emptyDetails = {
@@ -52,12 +48,11 @@ const emptyDetails = {
 
 const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
   fundCode,
-  fundName,
+  onFundChange,
   sectionTitle = "Submit Your Forms",
   description = "Completed your forms? Share your details and upload them here, and our team will get in touch with you.",
 }) => {
   const [details, setDetails] = useState(emptyDetails);
-  const [selectedFund, setSelectedFund] = useState<string>(fundCode || "");
   const [files, setFiles] = useState<Record<string, File>>({});
   const [fileError, setFileError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,7 +62,6 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
   const sectionRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
-  const idPrefix = fundCode || "funds";
   const attachedFiles = Object.values(files);
   const totalSize = attachedFiles.reduce((sum, file) => sum + file.size, 0);
 
@@ -127,7 +121,7 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
     e.preventDefault();
     setReferences([]);
 
-    if (!selectedFund) {
+    if (!fundCode) {
       setSubmitStatus("Please select a fund.");
       return;
     }
@@ -137,7 +131,7 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
     }
 
     const formData = new FormData();
-    formData.append("fundCode", selectedFund);
+    formData.append("fundCode", fundCode);
     Object.entries(details).forEach(([name, value]) => {
       formData.append(name, value);
     });
@@ -159,9 +153,8 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
           "Your documents were submitted successfully! A confirmation has been sent to your email, and our team will be in touch.",
         );
         setReferences(response.data.references || []);
-        // Reset form
+        // Reset form (the chosen fund is kept)
         setDetails(emptyDetails);
-        setSelectedFund(fundCode || "");
         setFiles({});
         setFileError("");
         formRef.current?.reset();
@@ -197,28 +190,23 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
         onSubmit={handleSubmit}
         className="flex flex-col gap-4 md:gap-10 p-4 md:p-12 bg-off-white shadow-2xl rounded-3xl"
       >
-        {fundCode ? (
-          <h3 className="zodiak-r text-xl md:text-4xl text-neutral-mid">
-            {fundName}
-          </h3>
-        ) : (
-          <select
-            name="fundCode"
-            value={selectedFund}
-            onChange={(e) => setSelectedFund(e.target.value)}
-            className={`${inputClass} bg-white`}
-            required
-          >
-            <option value="" disabled>
-              Select a Fund
+        <select
+          name="fundCode"
+          value={fundCode}
+          onChange={(e) => onFundChange(e.target.value)}
+          aria-label="Fund"
+          className={`${inputClass} bg-white`}
+          required
+        >
+          <option value="" disabled>
+            Select a Fund
+          </option>
+          {funds.map((fund) => (
+            <option key={fund.code} value={fund.code}>
+              {fund.name}
             </option>
-            {funds.map((fund) => (
-              <option key={fund.code} value={fund.code}>
-                {fund.name}
-              </option>
-            ))}
-          </select>
-        )}
+          ))}
+        </select>
 
         {/* Your Details */}
         <div className="flex flex-col md:flex-row gap-4 md:gap-6">
@@ -281,7 +269,7 @@ const FundApplicationSection: React.FC<FundApplicationSectionProps> = ({
         <div className="flex flex-col gap-2">
           {documentSlots.map((slot) => {
             const file = files[slot.field];
-            const inputId = `${idPrefix}-${slot.field}`;
+            const inputId = `upload-${slot.field}`;
             return (
               <div
                 key={slot.field}

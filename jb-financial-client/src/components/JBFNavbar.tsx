@@ -183,6 +183,12 @@ const JBFNavbar: React.FC = () => {
           HerWealth
         </Navbar.Link>
         <Navbar.Link
+          href="/applications"
+          className={`${linkClass(isActive("/applications"))} md:-mr-4 lg:mx-1`}
+        >
+          Applications
+        </Navbar.Link>
+        <Navbar.Link
           href="/contact"
           className={`${linkClass(isActive("/contact"))} lg:mx-1 block md:hidden`}
         >

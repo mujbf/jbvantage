@@ -6,13 +6,29 @@ import FundDetailsSection from "../components/sections/funds/FundDetailsSection"
 import FundStatsSection from "../components/sections/funds/FundStatsSection";
 import FundChart1 from "../components/sections/funds/charts/FundChart1";
 import FundStewardSection from "../components/sections/funds/FundStewardSection";
+import BannerSection from "../components/sections/BannerSection";
 import FundDocumentsSection from "../components/sections/funds/FundDocumentsSection";
-import FundApplicationSection from "../components/sections/funds/FundApplicationSection";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { SERVER_URL } from "../Constants.tsx";
+import { getFundDocuments } from "../data/applicationDocuments";
 
 const VEF: React.FC = () => {
+  const [fundDocUrls, setFundDocUrls] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const fetchDocumentUrls = async () => {
+      try {
+        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
+        setFundDocUrls(response.data);
+      } catch (error) {
+        console.error("Error fetching document URL:", error);
+      }
+    };
+
+    fetchDocumentUrls();
+  }, []);
+
   // const groups = [
   //   { title: "30%", description: "YTD Return" },
   //   { title: "30%", description: "12M Return" },
@@ -22,172 +38,8 @@ const VEF: React.FC = () => {
   //   },
   // ];
 
-  const [valueEquityFundUrl, setValueEquityFundUrl] = useState("");
-  const [valueEquityFundUrl2, setValueEquityFundUrl2] = useState("");
-
-  useEffect(() => {
-    const fetchDocumentUrl = async () => {
-      try {
-        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
-        const { valueEquityFundUrl } = response.data;
-        const { valueEquityFundUrl2 } = response.data;
-        setValueEquityFundUrl(valueEquityFundUrl);
-        setValueEquityFundUrl2(valueEquityFundUrl2);
-      } catch (error) {
-        console.error("Error fetching document URL:", error);
-      }
-    };
-
-    fetchDocumentUrl();
-  }, []);
   const paragraphs = [
     "Sashika joined JB Financial in 2023 as the Chief Investment Officer and Portfolio Manager for the JB Financial Value Equity Fund. Prior to joining JB, he served as Vice President at Capital Alliance Investments and Assistant Vice President Treasury at Softlogic Life, managing unit trusts and insurance portfolios. He has been in the investment management industry for over 10 years.",
-  ];
-  const documents = [
-    {
-      title: "Monthly Factsheet",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Latest monthly factsheet for the fund."],
-      buttonText: "View Document",
-      filePath: valueEquityFundUrl,
-      imagePath: "/images/documents/vef-mf.jpg",
-    },
-    {
-      title: "Explanatory Memorandum",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["A detailed overview of fund specifics."],
-      buttonText: "View Document",
-      filePath: "/docs/vef/explanatory_memorandum.pdf",
-      imagePath: "/images/documents/vef-em.jpg",
-    },
-    {
-      title: "Trust Deed",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Trust Deed for the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/vef/trust_deed.pdf",
-      imagePath: "/images/documents/td.jpg",
-    },
-    {
-      title: "Application Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["So we can get to know you."],
-      buttonText: "View Document",
-      filePath: "/docs/application_form.pdf",
-      imagePath: "/images/documents/pf.jpg",
-    },
-    {
-      title: "KYC Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["KYC Form for JB Vantage Unit Holders."],
-      buttonText: "View Document",
-      filePath: "/docs/kyc_compliance_f.pdf",
-      imagePath: "/images/documents/kyc.jpg",
-    },
-    {
-      title: "Purchase Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Purchase units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/pf.pdf",
-      imagePath: "/docs/new/purchase-form.PNG",
-    },
-    {
-      title: "Redemption Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Redeem units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/rf.pdf",
-      imagePath: "/docs/new/redemption-form.PNG",
-    },
-    {
-      title: "Switch Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Switch investments from one fund to another."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/sf.pdf",
-      imagePath: "/docs/new/switch-form.PNG",
-    },
-    {
-      title: "Nominee Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["JBF Nominee Form"],
-      buttonText: "View Document",
-      filePath: "/docs/editable/nf.pdf",
-      imagePath: "/images/documents/nominee.jpg",
-    },
-    {
-      title: "Account Link Agreement (Individual)",
-      fileType: "PDF",
-      fileSize: "68KB",
-      tags: ["Link your JB Securities account (individuals)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alai.pdf",
-      imagePath: "/images/documents/alai.jpg",
-    },
-    {
-      title: "Account Link Agreement (Corporate)",
-      fileType: "PDF",
-      fileSize: "67KB",
-      tags: ["Link your JB Securities account (corporates)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alac.pdf",
-      imagePath: "/images/documents/alac.jpg",
-    },
-    {
-      title: "Beneficial Ownership Form",
-      fileType: "PDF",
-      fileSize: "123KB",
-      tags: ["Declaration of beneficial ownership."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/bof.pdf",
-      imagePath: "/images/documents/bof.jpg",
-    },
-    {
-      title: "Application Checklist",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Check whether your application is complete."],
-      buttonText: "View Document",
-      filePath: "/docs/vef/application_checklist.pdf",
-      imagePath: "/images/documents/ac.jpg",
-    },
-    {
-      title: "Historical Unit Prices",
-      fileType: "XLSX",
-      fileSize: "3.9MB",
-      tags: ["Historical unit price sheet of the fund."],
-      buttonText: "Download File",
-      filePath: valueEquityFundUrl2,
-      imagePath: "/images/documents/vef-hup.jpg",
-    },
-    // {
-    //   title: "GIPS Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["GIPS Report for September 2024."],
-    //   buttonText: "View Document",
-    //   filePath: valueEquityFundUrl2,
-    //   imagePath: "/images/documents/vef-gr.jpg",
-    // },
-    // {
-    //   title: "Semi Annual Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["2024 Semi Annual Report as at June 2024."],
-    //   buttonText: "View Document",
-    //   filePath: "/docs/vef/semi_annual_report.pdf",
-    //   imagePath: "/images/documents/vef-sar.jpg",
-    // },
   ];
   const fundStats = {
     objective: "Long-term capital growth",
@@ -256,11 +108,14 @@ const VEF: React.FC = () => {
       <FundDocumentsSection
         sectionTitle="Fund Documents"
         description="Explore our current up to date insights on the fund."
-        documents={documents}
+        documents={getFundDocuments("VEF", fundDocUrls)}
       />
-      <FundApplicationSection
-        fundCode="VEF"
-        fundName="JB Vantage Value Equity Fund"
+      <BannerSection
+        title="Ready to Invest?"
+        description="Download our application forms and submit your completed applications, all in one place."
+        buttonText2="Go to Applications"
+        buttonLink2="/applications?fund=VEF"
+        centerAlign
       />
       <ColumnsSection
         subtitleText="Notes from our Portfolio Manager"

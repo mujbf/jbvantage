@@ -4,7 +4,9 @@ import SideContentSection from "../components/sections/SideContentSection";
 import AccordionSection from "../components/sections/AccordionSection";
 import FundTableSection from "../components/sections/funds/FundTableSection";
 import GridSection from "../components/sections/GridSection";
-import FundApplicationSection from "../components/sections/funds/FundApplicationSection";
+import BannerSection from "../components/sections/BannerSection";
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const faqData = [
   {
@@ -112,6 +114,16 @@ const faqData = [
 // ];
 
 function OurFunds() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // The upload form moved to the Applications page; keep old links working
+  useEffect(() => {
+    if (location.hash === "#upload-applications") {
+      navigate("/applications", { replace: true });
+    }
+  }, [location.hash, navigate]);
+
   return (
     <>
       <HeroSection
@@ -150,7 +162,13 @@ function OurFunds() {
         buttonText=""
         imageUrl="https://jbfinance-images.s3.eu-north-1.amazonaws.com/static/proactive-strategy.webp"
       />
-      <FundApplicationSection sectionTitle="Upload Applications" />
+      <BannerSection
+        title="Ready to Invest?"
+        description="Download our application forms and submit your completed applications, all in one place."
+        buttonText2="Go to Applications"
+        buttonLink2="/applications"
+        centerAlign
+      />
       <AccordionSection
         title="Frequently Asked Questions"
         highlightedText="Questions"

@@ -6,13 +6,29 @@ import FundDetailsSection from "../components/sections/funds/FundDetailsSection"
 import FundStatsSection from "../components/sections/funds/FundStatsSection";
 import FundChart2 from "../components/sections/funds/charts/FundChart2";
 import FundStewardSection from "../components/sections/funds/FundStewardSection";
+import BannerSection from "../components/sections/BannerSection";
 import FundDocumentsSection from "../components/sections/funds/FundDocumentsSection";
-import FundApplicationSection from "../components/sections/funds/FundApplicationSection";
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { SERVER_URL } from "../Constants.tsx";
+import { getFundDocuments } from "../data/applicationDocuments";
 
 const MMF: React.FC = () => {
+  const [fundDocUrls, setFundDocUrls] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const fetchDocumentUrls = async () => {
+      try {
+        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
+        setFundDocUrls(response.data);
+      } catch (error) {
+        console.error("Error fetching document URL:", error);
+      }
+    };
+
+    fetchDocumentUrls();
+  }, []);
+
   // const groups = [
   //   { title: "30%", description: "YTD Return" },
   //   { title: "30%", description: "12M Return" },
@@ -22,173 +38,8 @@ const MMF: React.FC = () => {
   //   },
   // ];
 
-  const [moneyMarketFundUrl, setMoneyMarketFundUrl] = useState("");
-  const [moneyMarketFundUrl2, setMoneyMarketFundUrl2] = useState("");
-
-  useEffect(() => {
-    const fetchDocumentUrls = async () => {
-      try {
-        const response = await axios.get(`${SERVER_URL}/api/fund-doc-urls`);
-        const { moneyMarketFundUrl } = response.data;
-        const { moneyMarketFundUrl2 } = response.data;
-        setMoneyMarketFundUrl(moneyMarketFundUrl);
-        setMoneyMarketFundUrl2(moneyMarketFundUrl2);
-      } catch (error) {
-        console.error("Error fetching document URLs:", error);
-      }
-    };
-
-    fetchDocumentUrls();
-  }, []);
   const paragraphs = [
     "Set up JB Financial's wealth management operation at in 2011 and has worked in private and institutional fund management since 1996. Christine began her career with TD Bank Financial Group of Canada in mutual funds and retail treasury, moving onto private asset management. In Sri Lanka, she worked in corporate finance at CitiNational Investment Bank, Colombo and has independently advised institutions on setting investment policy.​​",
-  ];
-  const documents = [
-    {
-      title: "Monthly Factsheet",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Latest monthly factsheet for the fund."],
-      buttonText: "View Document",
-      filePath: moneyMarketFundUrl,
-      imagePath: "/images/documents/mmf-mf.jpg",
-    },
-    // Doc
-    {
-      title: "KIID - Key Investor Information Document",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["A detailed overview of fund specifics."],
-      buttonText: "View Document",
-      filePath: "/docs/mmf/explanatory_memorandum_25.pdf",
-      imagePath: "/images/documents/mmf-em-2025-2.png",
-    },
-    {
-      title: "Trust Deed",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Trust Deed for the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/mmf/trust_deed.pdf",
-      imagePath: "/images/documents/td.jpg",
-    },
-    {
-      title: "Application Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["So we can get to know you."],
-      buttonText: "View Document",
-      filePath: "/docs/application_form.pdf",
-      imagePath: "/images/documents/pf.jpg",
-    },
-    {
-      title: "KYC Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["KYC Form for JB Vantage Unit Holders"],
-      buttonText: "View Document",
-      filePath: "/docs/kyc_compliance_f.pdf",
-      imagePath: "/images/documents/kyc.jpg",
-    },
-    {
-      title: "Purchase Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Purchase units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/pf.pdf",
-      imagePath: "/docs/new/purchase-form.PNG",
-    },
-    {
-      title: "Redemption Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Redeem units of the fund."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/rf.pdf",
-      imagePath: "/docs/new/redemption-form.PNG",
-    },
-    {
-      title: "Switch Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Switch investments from one fund to another."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/sf.pdf",
-      imagePath: "/docs/new/switch-form.PNG",
-    },
-    {
-      title: "Nominee Form",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["JBF Nominee Form"],
-      buttonText: "View Document",
-      filePath: "/docs/editable/nf.pdf",
-      imagePath: "/images/documents/nominee.jpg",
-    },
-    {
-      title: "Account Link Agreement (Individual)",
-      fileType: "PDF",
-      fileSize: "68KB",
-      tags: ["Link your JB Securities account (individuals)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alai.pdf",
-      imagePath: "/images/documents/alai.jpg",
-    },
-    {
-      title: "Account Link Agreement (Corporate)",
-      fileType: "PDF",
-      fileSize: "67KB",
-      tags: ["Link your JB Securities account (corporates)."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/alac.pdf",
-      imagePath: "/images/documents/alac.jpg",
-    },
-    {
-      title: "Beneficial Ownership Form",
-      fileType: "PDF",
-      fileSize: "123KB",
-      tags: ["Declaration of beneficial ownership."],
-      buttonText: "View Document",
-      filePath: "/docs/editable/bof.pdf",
-      imagePath: "/images/documents/bof.jpg",
-    },
-    {
-      title: "Application Checklist",
-      fileType: "PDF",
-      fileSize: "3.9MB",
-      tags: ["Check whether your application is complete."],
-      buttonText: "View Document",
-      filePath: "/docs/mmf/application_checklist.pdf",
-      imagePath: "/images/documents/ac.jpg",
-    },
-    {
-      title: "Historical Unit Prices",
-      fileType: "XLSX",
-      fileSize: "3.9MB",
-      tags: ["Historical unit price sheet of the fund."],
-      buttonText: "Download File",
-      filePath: moneyMarketFundUrl2,
-      imagePath: "/images/documents/mmf-hup.jpg",
-    },
-    // {
-    //   title: "GIPS Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["GIPS Report for September 2024."],
-    //   buttonText: "View Document",
-    //   filePath: moneyMarketFundUrl2,
-    //   imagePath: "/images/documents/mmf-gr.jpg",
-    // },
-    // {
-    //   title: "Semi Annual Report",
-    //   fileType: "PDF",
-    //   fileSize: "3.9MB",
-    //   tags: ["2024 Semi Annual Report as at June 2024."],
-    //   buttonText: "View Document",
-    //   filePath: "/docs/mmf/semi_annual_report.pdf",
-    //   imagePath: "/images/documents/mmf-sar.jpg",
-    // },
   ];
   const fundStats = {
     objective: "Regular income and liquidity",
@@ -260,11 +111,14 @@ const MMF: React.FC = () => {
       <FundDocumentsSection
         sectionTitle="Fund Documents"
         description="Explore our current up to date insights on the fund."
-        documents={documents}
+        documents={getFundDocuments("MMF", fundDocUrls)}
       />
-      <FundApplicationSection
-        fundCode="MMF"
-        fundName="JB Vantage Money Market Fund"
+      <BannerSection
+        title="Ready to Invest?"
+        description="Download our application forms and submit your completed applications, all in one place."
+        buttonText2="Go to Applications"
+        buttonLink2="/applications?fund=MMF"
+        centerAlign
       />
       <ColumnsSection
         subtitleText="Notes from our Portfolio Manager"
