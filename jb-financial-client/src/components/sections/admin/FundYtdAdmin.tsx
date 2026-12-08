@@ -437,7 +437,7 @@ const FundYtdAdmin: React.FC<FundYtdAdminProps> = () => {
         <div className="bg-[#fbfbfd] p-4 border border-neutral-lighter rounded shadow-sm flex flex-col flex-grow gap-4">
           <p className="bodyText text-neutral-mid">Credit Opportunity Fund</p>
           <div className="flex items-center gap-4">
-            <p className="regularText text-neutral-mid">YTD</p>
+            <p className="regularText text-neutral-mid">30D</p>
             <input
               name="cofYtdValue"
               value={fundData.cofYtdValue}

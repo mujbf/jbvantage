@@ -11,7 +11,7 @@ interface FundData {
   ytd: string;
   oneYear: string;
   threeYear: string;
-  fiveear: string;
+  fiveYear: string;
   si: string;
 }
 
@@ -28,7 +28,29 @@ const FundTableAdmin: React.FC = () => {
       .then((data) => {
         setAsAtDate(data.asAtDate);
         setColumns(data.columns);
-        setData(data.data);
+        // Add a blank JBCOF row if it hasn't been saved yet
+        const rows = data.data || [];
+        const hasCofRow = rows.some(
+          (row: FundData) => row.fundType?.trim().toUpperCase() === "JBCOF",
+        );
+        setData(
+          hasCofRow
+            ? rows
+            : [
+                ...rows,
+                {
+                  fundType: "JBCOF",
+                  oneMonth: "",
+                  threeMonths: "",
+                  sixMonths: "",
+                  ytd: "",
+                  oneYear: "",
+                  threeYear: "",
+                  fiveYear: "",
+                  si: "",
+                },
+              ],
+        );
       })
       .catch((error) => console.error("Error fetching data:", error));
   }, []);

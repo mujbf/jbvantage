@@ -255,7 +255,7 @@ const FundChart4: React.FC<FundChart4Props> = ({}) => {
             {ytdValue !== null ? `${ytdValue}` : "Loading..."}
           </h2>
           <p className="text-base md:text-2xl text-neutral-dark switzer-md text-center">
-            7D Yield :{" "}
+            30D Yield :{" "}
             <span className="text-neutral-light">
               as at {ytdDate !== null ? `${ytdDate}` : "Loading..."}
             </span>
