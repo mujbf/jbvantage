@@ -32,6 +32,8 @@ const aboutItems: NavItem[] = [
 const JBFNavbar: React.FC = () => {
   const location = useLocation();
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  // Mobile menu: which group's sub items are expanded (one at a time)
+  const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
   const closeTimeout = useRef<ReturnType<typeof setTimeout>>();
 
   const handleMouseEnter = (dropdown: string) => {
@@ -108,26 +110,46 @@ const JBFNavbar: React.FC = () => {
     </div>
   );
 
-  // Mobile: parent link followed by its sub items as bulleted links
-  const renderMobileGroup = (label: string, href: string, items: NavItem[]) => (
-    <div className="block md:hidden">
-      <Navbar.Link
-        href={href}
-        className={`${linkClass(isActive(href))} lg:mx-1`}
-      >
-        {label}
-      </Navbar.Link>
-      {items.map((item) => (
-        <Navbar.Link
-          key={item.href}
-          href={item.href}
-          className={`${linkClass(isActive(item.href))} lg:mx-1`}
-        >
-          &bull; {item.label}
-        </Navbar.Link>
-      ))}
-    </div>
-  );
+  // Mobile: parent link with an arrow that expands its sub items
+  const renderMobileGroup = (label: string, href: string, items: NavItem[]) => {
+    const isOpen = openMobileGroup === label;
+    return (
+      <div className="block md:hidden">
+        <div className="relative">
+          <Navbar.Link
+            href={href}
+            className={`${linkClass(isActive(href))} lg:mx-1 pr-12`}
+          >
+            {label}
+          </Navbar.Link>
+          <button
+            type="button"
+            onClick={() => setOpenMobileGroup(isOpen ? null : label)}
+            aria-expanded={isOpen}
+            aria-label={`${isOpen ? "Hide" : "Show"} ${label} pages`}
+            className="absolute right-0 top-0 h-full px-4 flex items-center text-neutral-mid"
+          >
+            <ChevronDown
+              aria-hidden="true"
+              className={`w-4 h-4 transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+        {isOpen &&
+          items.map((item) => (
+            <Navbar.Link
+              key={item.href}
+              href={item.href}
+              className={`${linkClass(isActive(item.href))} lg:mx-1 pl-8`}
+            >
+              {item.label}
+            </Navbar.Link>
+          ))}
+      </div>
+    );
+  };
 
   return (
     <Navbar
@@ -200,13 +222,17 @@ const JBFNavbar: React.FC = () => {
         >
           Contact Us
         </Navbar.Link>
-        <Navbar.Link
-          href="https://jbs.lk/ut"
-          target="_blank"
-          className="switzer-md text-base text-neutral-mid hover:text-neutral-dark lg:mx-1 block md:hidden"
-        >
-          Login
-        </Navbar.Link>
+        {/* Mobile: same Login button as desktop */}
+        <li className="block md:hidden pt-4 pb-2">
+          <a
+            href="https://jbs.lk/ut"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block"
+          >
+            <button className="secondary-button w-full">Login</button>
+          </a>
+        </li>
       </Navbar.Collapse>
     </Navbar>
   );
