@@ -2,6 +2,7 @@ import jbfLogo from "/logo.svg";
 import React, { useRef, useState } from "react";
 import { Navbar } from "flowbite-react";
 import { useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 
 interface NavItem {
   label: string;
@@ -23,7 +24,10 @@ const fundItems: NavItem[] = [
   { label: "Credit Opportunity Fund", href: "/funds/credit-opportunity-fund" },
 ];
 
-const teamItems: NavItem[] = [{ label: "Careers", href: "/careers" }];
+const aboutItems: NavItem[] = [
+  { label: "Team", href: "/team" },
+  { label: "Careers", href: "/careers" },
+];
 
 const JBFNavbar: React.FC = () => {
   const location = useLocation();
@@ -51,8 +55,9 @@ const JBFNavbar: React.FC = () => {
         location.pathname === href || location.pathname.startsWith(`${href}/`),
     );
 
+  // lg:max-xl:mx-0 tightens the gaps between 1024px and 1279px (e.g. iMac 24)
   const linkClass = (active: boolean) =>
-    `switzer-md text-base ${
+    `switzer-md text-base lg:max-xl:mx-0 ${
       active
         ? "text-neutral-dark switzer-sb"
         : "text-neutral-mid hover:text-neutral-dark"
@@ -76,7 +81,15 @@ const JBFNavbar: React.FC = () => {
           isSectionActive([href, ...items.map((item) => item.href)]),
         )} lg:mx-1 cursor-pointer`}
       >
-        {label}
+        <span className="inline-flex items-center gap-1">
+          {label}
+          <ChevronDown
+            aria-hidden="true"
+            className={`w-4 h-4 transition-transform duration-200 ${
+              openDropdown === id ? "rotate-180" : ""
+            }`}
+          />
+        </span>
       </Navbar.Link>
 
       {openDropdown === id && (
@@ -119,7 +132,7 @@ const JBFNavbar: React.FC = () => {
   return (
     <Navbar
       fluid
-      className="w-screen px-4 md:px-8 lg:px-20 2xl:px-40 bg-white fixed z-10 shadow-sm"
+      className="w-screen px-4 md:px-8 lg:px-20 lg:max-xl:px-8 2xl:px-40 bg-white fixed z-10 shadow-sm"
     >
       <Navbar.Brand href="/">
         <img src={jbfLogo} className="mr-3 h-6 sm:h-9" alt="JB Financial" />
@@ -150,12 +163,8 @@ const JBFNavbar: React.FC = () => {
         >
           Home
         </Navbar.Link>
-        <Navbar.Link
-          href="/about"
-          className={`${linkClass(isActive("/about"))} md:-mr-4 lg:mx-1`}
-        >
-          About
-        </Navbar.Link>
+        {renderDesktopDropdown("about", "About", "/about", aboutItems)}
+        {renderMobileGroup("About", "/about", aboutItems)}
 
         {renderDesktopDropdown("funds", "Funds", "/funds", fundItems)}
         {renderMobileGroup("Funds", "/funds", fundItems)}
@@ -172,9 +181,6 @@ const JBFNavbar: React.FC = () => {
           wealthManagementItems,
         )}
 
-        {renderDesktopDropdown("team", "Team", "/team", teamItems)}
-        {renderMobileGroup("Team", "/team", teamItems)}
-
         <Navbar.Link
           href="https://www.jbherwealth.com/"
           target="_blank"
@@ -186,7 +192,7 @@ const JBFNavbar: React.FC = () => {
           href="/applications"
           className={`${linkClass(isActive("/applications"))} md:-mr-4 lg:mx-1`}
         >
-          Applications
+          Open Account
         </Navbar.Link>
         <Navbar.Link
           href="/contact"
